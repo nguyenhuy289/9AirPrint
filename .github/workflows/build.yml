@@ -1,0 +1,33 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release
+      - run: cargo build --release
+      - run: copy target\release\nineairprint.exe 9AirPrint.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 9AirPrint
+          path: 9AirPrint.exe
+      # In thử thật: máy khách Windows -> 9AirPrint -> Microsoft Print to PDF
+      - name: In thu tren Windows
+        continue-on-error: true
+        shell: powershell
+        run: |
+          $dir = "$env:APPDATA\9AirPrint"; New-Item -ItemType Directory -Force $dir | Out-Null
+          Get-Printer | Format-Table Name, DriverName, PortName
+          "cong = 8631`r`nchia_se = Microsoft Print to PDF`r`nda_mo_tuong_lua = 1" | Set-Content -Encoding UTF8 "$dir\config.ini"
+          $env:NPS_OUTPUT_FILE = "$pwd\ra.pdf"
+          Start-Process .\9AirPrint.exe '--headless'; Start-Sleep 6
+          $st = Invoke-RestMethod http://127.0.0.1:8631/api/state; $st | ConvertTo-Json -Depth 5
+          $url = "http://127.0.0.1:8631/ipp/print/$($st.printers[0].id)"; $url
+          try { Add-Printer -Name Khach -IppURL $url } catch { "IppURL: $_"; Add-PrinterDriver -Name 'Microsoft IPP Class Driver'; Add-Printer -Name Khach -DriverName 'Microsoft IPP Class Driver' -PortName $url }
+          Get-Printer Khach | Format-List *
+          'In thu tu Windows' | Out-Printer -Name Khach; Start-Sleep 30
+          Get-Content "$dir\log.txt"
+          Get-Item ra.pdf

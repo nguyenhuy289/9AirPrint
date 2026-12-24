@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9AirPrint</title><link rel="icon" href="/icon128.png">
+<style>
+:root{color-scheme:light dark;--ground:#f8f9f9;--surface:#fff;--sel:#eef4f3;--hover:#f5f7f7;--border:#e3e6e6;--rule:#eef0f0;--control:#cdd3d3;--text:#111;--muted:#5c6263;--primary:#1b1e1e;--on:#fff;
+--ok:#0f766e;--warn:#92400e;--bad:#b3261e;--okbg:#ddf3ef;--warnbg:#fdf1d4;--badbg:#fde8e5;--paper:#fff;--ink:#9aa3a3;--focus:#0f766e}
+@media(prefers-color-scheme:dark){:root{--ground:#0c0c0c;--surface:#151515;--sel:#1c2524;--hover:#1b1b1b;--border:#2a2a2a;--rule:#222;--control:#454545;--text:#fff;--muted:#a6a6a6;--primary:#fff;--on:#111;
+--ok:#4fd1bf;--warn:#f2c063;--bad:#ff9d92;--okbg:#12302b;--warnbg:#33270f;--badbg:#3a1a17;--paper:#e9ecec;--ink:#7d8686;--focus:#4fd1bf}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.top{background:var(--surface);border-bottom:1px solid var(--border)}
+.wrap{max-width:1160px;margin:auto;padding:0 24px}
+.top .wrap{display:flex;align-items:center;gap:10px;height:56px}
+.top img{width:26px;height:26px;display:block}.brand{font-weight:600;font-size:16px}.host{color:var(--muted);margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp{flex:1}
+.btn{height:34px;padding:0 14px;border-radius:6px;border:1px solid var(--control);background:var(--surface);font-weight:500;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:var(--text)}
+.btn:hover{background:var(--hover)}.btn.p{background:var(--primary);border-color:var(--primary);color:var(--on)}.btn.p:hover{opacity:.88}
+.btn.t{border-color:transparent;background:none;color:var(--muted);padding:0 10px}.btn.t:hover{color:var(--text);background:var(--hover)}
+main{padding:28px 0 120px}
+h1{font-size:24px;line-height:1.25;font-weight:600;margin:0}h2{font-size:16px;font-weight:600;margin:0 0 12px}
+.sum{color:var(--muted);margin:4px 0 20px}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+#q{height:36px;width:280px;padding:0 12px;border:1px solid var(--control);border-radius:6px;background:var(--surface)}
+.seg{display:flex;border:1px solid var(--control);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;height:34px;padding:0 13px;color:var(--muted);white-space:nowrap}.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--text);font-weight:600}.seg button:focus-visible{outline-offset:-2px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{font-weight:400;font-size:13px;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:0 12px;height:54px;border-top:1px solid var(--rule);color:var(--muted)}tbody tr:first-child td{border-top:0}
+tbody tr:hover{background:var(--hover)}tr.on,tr.on:hover{background:var(--sel)}
+.c{width:44px;padding-right:0}.c input{width:17px;height:17px;margin:0;display:block;accent-color:var(--ok);cursor:pointer}
+.n b{display:block;font-weight:600;color:var(--text);overflow-wrap:anywhere}.n small{font-size:12px;display:block;overflow-wrap:anywhere}
+.pp{display:flex;align-items:center;gap:10px;white-space:nowrap}.pp svg{flex:none}
+.r{text-align:right}
+.st{display:inline-block;font-size:12px;line-height:18px;padding:1px 8px;border-radius:4px;white-space:nowrap;color:var(--muted);border:1px solid var(--border)}
+.st.ok{color:var(--ok);background:var(--okbg);border-color:transparent}.st.warn{color:var(--warn);background:var(--warnbg);border-color:transparent}.st.bad{color:var(--bad);background:var(--badbg);border-color:transparent}
+.act{white-space:nowrap;text-align:right;width:1%}
+.empty{padding:28px 16px;color:var(--muted);text-align:center}
+.jobs{margin-top:36px}.jobs td{height:42px}.jobs td:nth-child(2){color:var(--text)}
+#pick{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface);border:1px solid var(--control);border-radius:8px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 28px rgb(0 0 0/.18);max-width:calc(100vw - 24px)}
+#pick[hidden]{display:none}#pick b{white-space:nowrap;margin-right:8px}
+.note{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:16px}.note b{font-weight:600}
+.off{color:var(--bad);display:none}.lost .off{display:inline}
+dialog{border:1px solid var(--border);border-radius:8px;padding:0;width:min(560px,calc(100vw - 32px));background:var(--surface);color:var(--text)}
+dialog::backdrop{background:rgb(0 0 0/.45)}dialog>div{padding:22px 24px}dialog h2{font-size:18px}dialog h3{font-size:14px;margin:18px 0 4px;font-weight:600}dialog p{margin:0;color:var(--muted)}
+dialog form{display:flex;justify-content:flex-end;margin-top:22px}
+code{font:13px Consolas,ui-monospace,monospace;color:var(--text);overflow-wrap:anywhere}
+body.phone .c,body.phone #pick,body.phone .get{display:none}
+@media(max-width:760px){
+.wrap{padding:0 16px}main{padding-top:20px}h1{font-size:21px}
+#q{width:100%;height:44px;font-size:16px}.seg{width:100%}.seg button{flex:1;height:44px;padding:0 6px}#kind{width:100%}
+thead{display:none}.list table,.list tbody,.jobs table,.jobs tbody{display:block}
+.list tr{display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;row-gap:6px;padding:12px 14px;border-top:1px solid var(--rule);align-items:center}
+.list tbody tr:first-child{border-top:0}.list td{display:block;height:auto;padding:0;border:0;width:auto}
+.list .c{grid-row:1/3;align-self:center;padding:10px 4px 10px 0}.list .n{grid-column:2}.list .s{grid-column:3;grid-row:1}
+.list .p{grid-column:2;grid-row:2;font-size:13px}.list .p svg,.list .m,.list .w:empty,.list .cp{display:none}.list .w{display:none}
+.list .act{grid-column:3;grid-row:2}.list .act .btn{height:44px}
+body.phone .list tr{grid-template-columns:0 1fr auto;column-gap:0}
+.jobs tr{display:grid;grid-template-columns:1fr auto;padding:10px 14px;border-top:1px solid var(--rule)}.jobs td{height:auto;padding:0;border:0}.jobs td:first-child{grid-column:2;grid-row:1;font-size:13px}.jobs td:nth-child(2){grid-column:1;grid-row:1}.jobs td:nth-child(3){grid-column:1/3;margin-top:4px}.jobs td:nth-child(4){display:none}
+#pick{left:12px;right:12px;bottom:12px;transform:none;padding:8px 8px 8px 14px;gap:4px}#pick b{margin-right:auto}#pick .btn{height:44px}
+}
+</style></head><body>
+<div class="top"><div class="wrap"><img src="/icon128.png" alt=""><span class="brand">9AirPrint</span><span class="host" id="host"></span><span class="sp"></span><button class="btn t" id="help">Hướng dẫn</button></div></div>
+<main><div class="wrap">
+<h1 id="title">Máy in dùng chung</h1>
+<p class="sum"><span id="sum"></span> <span class="off">Mất kết nối tới máy chủ, đang thử lại.</span></p>
+<div class="note" id="note" hidden></div>
+<div class="bar">
+<input id="q" type="search" aria-label="Tìm máy in" placeholder="Tìm theo tên hoặc model" autocomplete="off">
+<div class="seg" id="state" role="group" aria-label="Lọc theo tình trạng"></div>
+<div class="seg" id="kind" role="group" aria-label="Lọc theo khổ giấy"></div>
+</div>
+<div class="panel list"><table><thead><tr><th class="c"><input type="checkbox" id="all" aria-label="Chọn tất cả máy in đang hiện"></th><th>Máy in</th><th>Khổ giấy</th><th>Kiểu in</th><th>Tình trạng</th><th class="r">Đang chờ</th><th></th></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="empty" hidden></div></div>
+<section class="jobs"><h2>Lệnh in gần đây</h2><div class="panel"><table><thead><tr><th>Thời gian</th><th>Máy in</th><th>Kết quả</th><th class="r">Số trang</th></tr></thead><tbody id="jobs"></tbody></table><div class="empty" id="nojobs" hidden>Chưa có lệnh in nào từ lúc máy chủ khởi động.</div></div></section>
+</div></main>
+<div id="pick" hidden><b id="count"></b><button class="btn t" id="clear">Bỏ chọn</button><a class="btn p" id="get" download>Cài lên máy này</a></div>
+<dialog id="dlg" aria-labelledby="dh"><div><h2 id="dh">Kết nối máy in</h2>
+<h3>Windows 10 (21H2 trở lên), Windows 11</h3><p>Chọn một hoặc nhiều máy in, bấm cài rồi mở file vừa tải. Nếu Windows chặn, chọn More info, Run anyway. Khi hỏi quyền quản trị thì bấm Yes.</p>
+<h3>iPhone, iPad</h3><p>Nối cùng Wi-Fi, chọn Chia sẻ rồi In. Máy in hiện sẵn trong danh sách.</p>
+<h3>Android</h3><p>Nối cùng Wi-Fi rồi chọn In trong ứng dụng. Nếu không thấy máy in, cài Mopria Print Service từ Play Store.</p>
+<h3>Mac</h3><p>System Settings, Printers &amp; Scanners, Add Printer rồi chọn máy in trong danh sách.</p>
+<h3>Thêm bằng địa chỉ</h3><p><code id="addr"></code></p>
+<form method="dialog"><button class="btn">Đóng</button></form></div></dialog>
+<script>
+const BASE='@@BASE@@';let S="@@STATE@@";
+const $=i=>document.getElementById(i),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ua=navigator.userAgent,phone=/iPhone|iPad|Android/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),mac=!phone&&/Mac OS X/.test(ua);
+if(phone||mac){document.body.classList.add('phone');$('note').hidden=false;$('note').append(E('b','',phone?'Điện thoại không cần cài máy in. ':'Mac không cần file cài. '),phone?'Chọn In trong ứng dụng đang dùng, các máy in dưới đây sẽ hiện sẵn khi nối cùng Wi-Fi.':'Vào System Settings, Printers & Scanners, Add Printer rồi chọn máy in.')}
+const sel=new Set;let fs='all',fk='all';
+const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const need=p=>p.st=='bad'||p.st=='warn';
+// Thứ tự chỉ tính một lần cho mỗi máy in để hàng không nhảy khi trạng thái đổi.
+const rank=new Map;
+function order(){const n=S.printers.filter(p=>!rank.has(p.id)).sort((a,b)=>(b.def-a.def)||((a.st=='bad')-(b.st=='bad'))||a.name.localeCompare(b.name,'vi',{numeric:true}));n.forEach(p=>rank.set(p.id,rank.size));S.printers.sort((a,b)=>rank.get(a.id)-rank.get(b.id))}
+// Tờ giấy vẽ theo tỉ lệ: A4, giấy cuộn hay tem nhìn là nhận ra (tem phóng to hơn cho dễ thấy).
+function sheet(p){const long=p.h>p.w*3,k=30/(p.roll&&!long?130:297),w=Math.max(6,Math.min(24,p.w*k)),h=long?30:Math.max(4,Math.min(32,p.h*k)),x=(26-w)/2,y=(34-h)/2,b=y+h;
+let d=`M${x} ${y}h${w}V${b}`;if(long){const s=w/4;for(let i=0;i<4;i++)d+=`l${-s/2} -2.4l${-s/2} 2.4`}d+=`H${x}Z`;
+let l='';for(let i=y+4;i<b-4&&w>5;i+=4)l+=`M${x+2} ${i}h${(w-4)*(i>b-9?.5:1)}`;
+const t=document.createElement('template');t.innerHTML=`<svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true"><path d="${d}" fill="var(--paper)" stroke="var(--ink)" stroke-linejoin="round"/><path d="${l}" stroke="var(--ink)" fill="none"/></svg>`;return t.content.firstChild}
+const link=a=>'/cai.bat?m='+a.join(',');
+function seg(box,items,cur,set){const f=document.activeElement&&box.contains(document.activeElement)?[...box.children].indexOf(document.activeElement):-1;
+box.replaceChildren(...items.map(([v,t])=>{const b=E('button','',t);b.type='button';b.setAttribute('aria-pressed',v==cur);b.onclick=()=>{set(v);draw()};return b}));if(f>=0)box.children[f]?.focus()}
+let shown=[];const cache=new Map;
+function row(p){let r=cache.get(p.id);const k=JSON.stringify(p);if(r&&r.k==k)return r.tr;
+const tr=E('tr'),c=E('td','c'),i=E('input');i.type='checkbox';i.setAttribute('aria-label','Chọn '+p.name);i.onchange=()=>{i.checked?sel.add(p.id):sel.delete(p.id);marks()};c.append(i);
+const n=E('td','n');n.append(E('b','',p.name),E('small','',p.driver+(p.def?' · Mặc định':'')));
+const g=E('td','p'),gg=E('div','pp');gg.append(sheet(p),p.paper);g.append(gg);
+const s=E('td','s');s.append(E('span','st '+p.st,p.text));
+const a=E('td','act'),u='http://'+BASE+'/ipp/print/'+p.id,cp=E('button','btn t cp','Chép địa chỉ'),ins=E('a','btn get','Cài đặt');cp.type='button';cp.title=u;
+cp.onclick=()=>{copy(u);cp.textContent='Đã chép';setTimeout(()=>cp.textContent='Chép địa chỉ',1500)};ins.href=link([p.id]);ins.setAttribute('download','');ins.setAttribute('aria-label','Cài đặt '+p.name);a.append(cp,ins);
+tr.append(c,n,g,E('td','m',(p.color?'Màu':'Đen trắng')+(p.duplex?', hai mặt':'')),s,E('td','w r',p.queue),a);cache.set(p.id,{k,tr,i});return tr}
+function marks(){for(const p of S.printers){const r=cache.get(p.id);if(r){r.i.checked=sel.has(p.id);r.tr.classList.toggle('on',sel.has(p.id))}}
+const v=shown.filter(p=>sel.has(p.id)).length;$('all').checked=v>0&&v==shown.length;$('all').indeterminate=v>0&&v<shown.length;
+$('pick').hidden=!sel.size;$('count').textContent=`Đã chọn ${sel.size} máy in`;$('get').href=link([...sel])}
+const ago=s=>s<60?'Vừa xong':s<3600?`${s/60|0} phút trước`:s<86400?`${s/3600|0} giờ trước`:`${s/86400|0} ngày trước`;
+function draw(){order();const P=S.printers,bad=P.filter(need).length,ok=P.filter(p=>p.st=='ok').length,roll=P.filter(p=>p.roll).length;
+for(const id of[...sel])if(!P.some(p=>p.id==id))sel.delete(id);
+$('host').textContent=S.host;$('title').textContent=P.length?`${P.length} máy in dùng chung`:'Máy in dùng chung';document.title=`${P.length} máy in · ${S.host}`;
+$('sum').textContent=!S.ready?'Đang đọc danh sách máy in trên máy chủ.':P.length?`${ok} sẵn sàng${bad?`, ${bad} cần kiểm tra`:''}`:'';
+seg($('state'),[['all','Tất cả '+P.length],['ok','Sẵn sàng '+ok],['bad','Cần kiểm tra '+bad]],fs,v=>fs=v);
+seg($('kind'),[['all','Mọi khổ giấy'],['roll','Bill, tem '+roll],['page','A4, khổ lớn '+(P.length-roll)]],fk,v=>fk=v);
+$('kind').hidden=!roll||roll==P.length;
+const q=plain($('q').value.trim());
+shown=P.filter(p=>(fs=='all'||(fs=='ok'?p.st=='ok':need(p)))&&(fk=='all'||p.roll==(fk=='roll'))&&(!q||plain(p.name+' '+p.driver+' '+p.paper).includes(q)));
+const now=shown.map(row),b=$('rows');if(now.length!=b.children.length||now.some((t,i)=>b.children[i]!=t))b.replaceChildren(...now);
+$('empty').hidden=shown.length>0;$('empty').textContent=!S.ready?'Đang đọc danh sách máy in…':P.length?'Không có máy in nào khớp bộ lọc.':'Chưa chia sẻ máy in nào. Trên máy chủ, chuột phải biểu tượng 9AirPrint ở khay, mở Máy in chia sẻ và chọn máy in.';
+$('nojobs').hidden=S.jobs.length>0;$('jobs').replaceChildren(...S.jobs.map(j=>{const t=E('tr'),r=E('td');r.append(E('span','st '+j.st,j.text),j.msg?' '+j.msg:'');t.append(E('td','',ago(j.ago)),E('td','',j.printer),r,E('td','r',j.st=='ok'?j.pages:'–'));return t}));marks()}
+// Trang chạy http nên trình duyệt khoá clipboard mới, phải có cách dự phòng.
+function copy(t){if(navigator.clipboard&&isSecureContext)return navigator.clipboard.writeText(t);const a=E('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();document.execCommand('copy');a.remove()}
+$('q').oninput=draw;$('all').onchange=e=>{shown.forEach(p=>e.target.checked?sel.add(p.id):sel.delete(p.id));marks()};$('clear').onclick=()=>{sel.clear();marks()};$('help').onclick=()=>$('dlg').showModal();
+$('addr').textContent='http://'+BASE+'/ipp/print/'+(S.printers[0]?.id||'');
+draw();
+async function poll(){if(!document.hidden)try{const r=await fetch('/api/state',{signal:AbortSignal.timeout(5000)});S=await r.json();document.body.classList.remove('lost');draw()}catch{document.body.classList.add('lost')}
+setTimeout(poll,S.ready&&!S.printers.some(p=>p.st=='wait')?4000:800)}
+setTimeout(poll,700);
+</script></body></html>
