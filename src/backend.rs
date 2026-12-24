@@ -84,6 +84,7 @@ pub fn paper(w: i32, h: i32, code: i16) -> Paper {
     Paper { key: format!("custom_{d}_{d}"), w, h, code }
 }
 
+#[cfg_attr(not(windows), allow(dead_code))]
 /// Giữ các khổ thông dụng, khổ mặc định và giấy cuộn/nhãn; bỏ hàng trăm khổ lạ của driver.
 pub fn pick_papers(all: Vec<Paper>, default_code: i16) -> (Vec<Paper>, usize) {
     let known = |p: &Paper| KNOWN.iter().position(|k| k.0 == p.key);

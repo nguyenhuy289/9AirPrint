@@ -26,8 +26,26 @@ jobs:
           Start-Process .\9AirPrint.exe '--headless'; Start-Sleep 6
           $st = Invoke-RestMethod http://127.0.0.1:8631/api/state; $st | ConvertTo-Json -Depth 5
           $url = "http://127.0.0.1:8631/ipp/print/$($st.printers[0].id)"; $url
-          try { Add-Printer -Name Khach -IppURL $url } catch { "IppURL: $_"; Add-PrinterDriver -Name 'Microsoft IPP Class Driver'; Add-Printer -Name Khach -DriverName 'Microsoft IPP Class Driver' -PortName $url }
-          Get-Printer Khach | Format-List *
-          'In thu tu Windows' | Out-Printer -Name Khach; Start-Sleep 30
-          Get-Content "$dir\log.txt"
+          # Chạy đúng file cài mà người dùng tải về
+          Invoke-WebRequest "http://127.0.0.1:8631/cai.bat?m=$($st.printers[0].id)" -UseBasicParsing -OutFile cai.bat
+          '' | cmd /c cai.bat
+          $may = Get-Printer | Where-Object Name -like '*(*)'; $may | Format-List Name, DriverName, PortName
+          if (-not $may) { throw 'File cai khong them duoc may in' }
+          Add-Type -AssemblyName System.Drawing
+          $d = New-Object Drawing.Printing.PrintDocument
+          $d.PrinterSettings.PrinterName = $may.Name; $d.PrinterSettings.Copies = 2; $d.DocumentName = 'Phieu thu'
+          $d.add_PrintPage({ param($o, $e)
+            $f = New-Object Drawing.Font 'Segoe UI', 24
+            $t = -join [char[]](0x50,0x68,0x69,0x1EBF,0x75,0x20,0x69,0x6E,0x20,0x74,0x68,0x1EED,0x20,0x74,0x69,0x1EBF,0x6E,0x67,0x20,0x56,0x69,0x1EC7,0x74)
+            $e.Graphics.DrawString($t, $f, [Drawing.Brushes]::Black, 60, 60)
+            $e.Graphics.FillRectangle([Drawing.Brushes]::Red, 60, 140, 150, 100); $e.Graphics.FillRectangle([Drawing.Brushes]::Blue, 230, 140, 150, 100)
+            $e.Graphics.DrawRectangle([Drawing.Pens]::Black, 30, 30, $e.PageBounds.Width - 60, $e.PageBounds.Height - 60) })
+          $d.Print(); Start-Sleep 25
+          Get-Content -Encoding UTF8 "$dir\log.txt"
           Get-Item ra.pdf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trang-in-thu
+          path: ra.pdf
+          if-no-files-found: ignore

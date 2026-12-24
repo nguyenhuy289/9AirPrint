@@ -591,7 +591,7 @@ impl Server {
         if let Some(f) = j.file.take() {
             let _ = std::fs::remove_file(f);
         }
-        crate::log(&format!("Lệnh {id} [{}] {} KB, {}: {} {msg}", j.printer_name, j.size / 1024, j.format, state_text(state)));
+        crate::log(&format!("Lệnh {id} [{}] {} KB, {}, {pages} trang: {} {msg}", j.printer_name, j.size / 1024, j.format, state_text(state)));
     }
 
     fn cancel(&self, id: i32) -> Result<(), (u16, String)> {
